@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA Quiz – Networking Fundamentals</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --green: #39d353;
+    --green-dim: #1a6b2a;
+    --cyan: #58e0c8;
+    --red: #f85149;
+    --yellow: #e3b341;
+    --text: #e6edf3;
+    --text-dim: #7d8590;
+    --accent: #2ea043;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(57,211,83,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57,211,83,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 32px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    border: 1px solid var(--green-dim);
+    background: rgba(57,211,83,0.08);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+
+  header h1 span { color: var(--green); }
+
+  header p {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  /* Start screen */
+  #start-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 28px 0 36px;
+    text-align: left;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    transition: border-color 0.2s;
+  }
+
+  .module-card:hover { border-color: var(--green-dim); }
+
+  .module-card .mod-num {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .module-card .mod-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .start-btn {
+    background: var(--green);
+    color: #0d1117;
+    border: none;
+    padding: 14px 48px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 24px rgba(57,211,83,0.25);
+  }
+
+  .start-btn:hover {
+    background: #4cde66;
+    box-shadow: 0 0 40px rgba(57,211,83,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* Quiz screen */
+  #quiz-screen { display: none; }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .progress-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px rgba(57,211,83,0.5);
+  }
+
+  .score-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--cyan);
+    background: rgba(88,224,200,0.08);
+    border: 1px solid rgba(88,224,200,0.2);
+    padding: 6px 14px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* Module tag */
+  .q-module-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(57,211,83,0.08);
+    border: 1px solid var(--green-dim);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 22px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 13px 18px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--green-dim);
+    background: rgba(57,211,83,0.06);
+  }
+
+  .option-btn .opt-key {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-dim);
+    font-size: 12px;
+    min-width: 22px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    border-color: var(--green) !important;
+    background: rgba(57,211,83,0.12) !important;
+    color: var(--green);
+  }
+
+  .option-btn.correct .opt-key { color: var(--green); }
+
+  .option-btn.wrong {
+    border-color: var(--red) !important;
+    background: rgba(248,81,73,0.1) !important;
+    color: var(--red);
+  }
+
+  .option-btn.wrong .opt-key { color: var(--red); }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* Explanation */
+  .explanation {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: rgba(88,224,200,0.06);
+    border-left: 3px solid var(--cyan);
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--cyan); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Next btn */
+  .next-btn {
+    display: none;
+    width: 100%;
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 13px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .next-btn:hover {
+    background: rgba(57,211,83,0.1);
+    box-shadow: 0 0 16px rgba(57,211,83,0.2);
+  }
+
+  .next-btn.show { display: block; }
+
+  /* Result screen */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .result-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 3px solid var(--green);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    background: rgba(57,211,83,0.06);
+    box-shadow: 0 0 40px rgba(57,211,83,0.2);
+  }
+
+  .result-score {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .result-total {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .result-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .result-msg { color: var(--text-dim); font-size: 15px; margin-bottom: 28px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 auto 32px;
+    max-width: 480px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 10px;
+  }
+
+  .stat-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .stat-val.g { color: var(--green); }
+  .stat-val.r { color: var(--red); }
+  .stat-val.y { color: var(--yellow); }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Module breakdown */
+  .module-results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 0 auto 28px;
+    max-width: 560px;
+    text-align: left;
+  }
+
+  .module-results h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .mod-result-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .mod-result-row .mod-name {
+    flex: 1;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mod-result-row .mod-bar-wrap {
+    width: 120px;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mod-result-row .mod-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--green);
+    transition: width 0.8s ease;
+  }
+
+  .mod-result-row .mod-pct {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .retry-btn {
+    background: var(--green);
+    color: #0d1117;
+    border: none;
+    padding: 14px 48px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 24px rgba(57,211,83,0.25);
+  }
+
+  .retry-btn:hover {
+    background: #4cde66;
+    box-shadow: 0 0 40px rgba(57,211,83,0.4);
+    transform: translateY(-1px);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">CISCO CCNA ITN</div>
+    <h1>NETWORKING<br><span>FUNDAMENTALS QUIZ</span></h1>
+    <p>50 câu hỏi · 7 Module · Kiểm tra toàn bộ kiến thức</p>
+  </header>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="modules-grid">
+      <div class="module-card"><div class="mod-num">MODULE 01</div><div class="mod-title">Networking Today</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 02</div><div class="mod-title">Basic Switch & End Device Config</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 03</div><div class="mod-title">Protocols and Models</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 04</div><div class="mod-title">Physical Layer</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 05</div><div class="mod-title">Number Systems</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 06</div><div class="mod-title">Data Link Layer</div></div>
+      <div class="module-card"><div class="mod-num">MODULE 07</div><div class="mod-title">Ethernet Switching</div></div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">▶ BẮT ĐẦU QUIZ</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="topbar">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="q-counter">Câu 1 / 50</span>
+          <span id="q-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="score-badge">✦ <span id="live-score">0</span> điểm</div>
+    </div>
+
+    <div class="question-card" id="q-card">
+      <div class="q-module-tag" id="q-tag">MODULE 01</div>
+      <div class="q-number" id="q-num">CÂU HỎI 01 / 50</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-container"></div>
+      <div class="explanation" id="explanation"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">TIẾP THEO →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-circle">
+      <div class="result-score" id="final-score">0</div>
+      <div class="result-total">/ 50 điểm</div>
+    </div>
+    <div class="result-title" id="result-title">Kết quả</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val g" id="s-correct">0</div><div class="stat-lbl">Đúng</div></div>
+      <div class="stat-box"><div class="stat-val r" id="s-wrong">0</div><div class="stat-lbl">Sai</div></div>
+      <div class="stat-box"><div class="stat-val y" id="s-pct">0%</div><div class="stat-lbl">Tỉ lệ đúng</div></div>
+    </div>
+    <div class="module-results">
+      <h3>Kết quả theo Module</h3>
+      <div id="module-breakdown"></div>
+    </div>
+    <button class="retry-btn" onclick="retryQuiz()">↺ LÀM LẠI</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ── MODULE 1: Networking Today ──────────────────────────────────────
+  { mod: 1, text: "Mô hình nào mô tả cách dữ liệu được truyền qua mạng bằng cách chia thành các lớp chức năng?",
+    opts: ["TCP/IP", "OSI", "CSMA/CD", "STP"],
+    ans: 1, exp: "Mô hình OSI (Open Systems Interconnection) chia truyền thông mạng thành 7 lớp chức năng từ Physical đến Application." },
+
+  { mod: 1, text: "Loại mạng nào kết nối các thiết bị trong phạm vi nhỏ như văn phòng hoặc tòa nhà?",
+    opts: ["WAN", "MAN", "LAN", "PAN"],
+    ans: 2, exp: "LAN (Local Area Network) kết nối các thiết bị trong phạm vi địa lý nhỏ như phòng, tầng, hoặc tòa nhà." },
+
+  { mod: 1, text: "Thiết bị nào chịu trách nhiệm kết nối mạng LAN với Internet?",
+    opts: ["Switch", "Hub", "Router", "Repeater"],
+    ans: 2, exp: "Router kết nối các mạng khác nhau và định tuyến gói tin giữa chúng, bao gồm kết nối LAN với Internet." },
+
+  { mod: 1, text: "Bandwidth (băng thông) được đo bằng đơn vị gì?",
+    opts: ["Hz", "Watt", "bps (bits per second)", "dBm"],
+    ans: 2, exp: "Băng thông mạng được đo bằng bits per second (bps), hoặc các bội số như Kbps, Mbps, Gbps." },
+
+  { mod: 1, text: "Mạng ngang hàng (peer-to-peer) khác mạng client-server ở điểm nào?",
+    opts: ["Mạng P2P cần máy chủ trung tâm", "Trong P2P mỗi thiết bị có thể vừa là client vừa là server", "P2P chỉ dùng cho WAN", "P2P không hỗ trợ chia sẻ file"],
+    ans: 1, exp: "Trong mạng P2P, mỗi thiết bị (peer) có thể đồng thời đóng vai trò client và server, không cần máy chủ chuyên dụng." },
+
+  { mod: 1, text: "Khái niệm nào mô tả lượng dữ liệu thực tế truyền được trên mạng?",
+    opts: ["Latency", "Throughput", "Jitter", "Bandwidth"],
+    ans: 1, exp: "Throughput là lượng dữ liệu thực tế được truyền thành công qua mạng trong một khoảng thời gian, thường nhỏ hơn bandwidth lý thuyết." },
+
+  { mod: 1, text: "Loại kết nối nào cung cấp tốc độ truyền dữ liệu cao nhất cho mạng doanh nghiệp hiện nay?",
+    opts: ["Dial-up", "DSL", "Fiber Optic", "Satellite"],
+    ans: 2, exp: "Cáp quang (Fiber Optic) cung cấp băng thông cao nhất, độ trễ thấp và ít bị nhiễu so với các công nghệ truyền thống." },
+
+  { mod: 1, text: "BYOD là viết tắt của từ nào và có ý nghĩa gì?",
+    opts: ["Bring Your Own Device – cho phép nhân viên dùng thiết bị cá nhân tại công ty", "Build Your Own Data – xây dựng cơ sở dữ liệu riêng", "Buy Your Own Domain – mua tên miền riêng", "Backup Your Online Data – sao lưu dữ liệu trực tuyến"],
+    ans: 0, exp: "BYOD (Bring Your Own Device) là xu hướng cho phép nhân viên sử dụng thiết bị cá nhân của họ để kết nối và làm việc trong mạng công ty." },
+
+  // ── MODULE 2: Basic Switch & End Device Configuration ───────────────
+  { mod: 2, text: "Lệnh nào dùng để đặt mật khẩu cho chế độ Privileged EXEC trên switch Cisco?",
+    opts: ["enable password <pass>", "line console 0 password <pass>", "username admin password <pass>", "service password-encryption"],
+    ans: 0, exp: "Lệnh 'enable password <password>' hoặc 'enable secret <password>' đặt mật khẩu bảo vệ chế độ Privileged EXEC (dấu #)." },
+
+  { mod: 2, text: "Trên thiết bị Cisco, lệnh nào cho phép mã hóa tất cả mật khẩu lưu trong file cấu hình?",
+    opts: ["enable secret", "service password-encryption", "crypto key generate", "password encrypt all"],
+    ans: 1, exp: "'service password-encryption' mã hóa tất cả các mật khẩu plaintext trong running-config, ngăn xem trực tiếp bằng mắt thường." },
+
+  { mod: 2, text: "Lệnh nào đặt tên (hostname) cho switch Cisco?",
+    opts: ["set name SW1", "hostname SW1", "device-name SW1", "switch-name SW1"],
+    ans: 1, exp: "Lệnh 'hostname <name>' trong Global Configuration Mode đặt tên cho thiết bị Cisco." },
+
+  { mod: 2, text: "Giao diện quản lý (management interface) mặc định trên switch Cisco Layer 2 là?",
+    opts: ["FastEthernet0/1", "GigabitEthernet0/0", "VLAN 1", "Loopback0"],
+    ans: 2, exp: "SVI (Switch Virtual Interface) VLAN 1 là giao diện quản lý mặc định trên switch Cisco Layer 2, dùng để gán IP quản trị." },
+
+  { mod: 2, text: "Lệnh 'show running-config' dùng để làm gì?",
+    opts: ["Hiển thị cấu hình được lưu trong NVRAM", "Hiển thị cấu hình hiện tại đang chạy trong RAM", "Khởi động lại thiết bị", "Xóa toàn bộ cấu hình"],
+    ans: 1, exp: "'show running-config' hiển thị cấu hình đang chạy trong RAM. 'show startup-config' mới hiển thị cấu hình lưu trong NVRAM." },
+
+  { mod: 2, text: "Để lưu cấu hình đang chạy vào NVRAM, lệnh nào được sử dụng?",
+    opts: ["write erase", "copy startup-config running-config", "copy running-config startup-config", "reload"],
+    ans: 2, exp: "'copy running-config startup-config' (hoặc 'write memory') lưu cấu hình từ RAM (running-config) vào NVRAM (startup-config) để giữ lại sau khi tắt nguồn." },
+
+  { mod: 2, text: "Lệnh nào cấu hình banner đăng nhập (MOTD) trên thiết bị Cisco?",
+    opts: ["banner motd #<message>#", "login banner #<message>#", "set banner login <message>", "message login #<message>#"],
+    ans: 0, exp: "'banner motd #message#' cấu hình Message of the Day hiển thị cho người dùng khi kết nối vào thiết bị." },
+
+  { mod: 2, text: "Trong hệ thống Cisco IOS, chế độ nào cho phép thực hiện tất cả các lệnh cấu hình?",
+    opts: ["User EXEC Mode (>)", "Privileged EXEC Mode (#)", "Global Configuration Mode (config)#", "Interface Configuration Mode"],
+    ans: 2, exp: "Global Configuration Mode (Router(config)#) cho phép thay đổi cấu hình toàn bộ thiết bị. Vào bằng lệnh 'configure terminal' từ Privileged EXEC." },
+
+  // ── MODULE 3: Protocols and Models ──────────────────────────────────
+  { mod: 3, text: "Mô hình TCP/IP có bao nhiêu lớp?",
+    opts: ["3", "4", "5", "7"],
+    ans: 1, exp: "Mô hình TCP/IP có 4 lớp: Network Access (Link), Internet, Transport, và Application." },
+
+  { mod: 3, text: "Lớp nào trong mô hình OSI chịu trách nhiệm mã hóa và giải mã dữ liệu?",
+    opts: ["Session (Lớp 5)", "Presentation (Lớp 6)", "Application (Lớp 7)", "Transport (Lớp 4)"],
+    ans: 1, exp: "Lớp Presentation (Lớp 6 OSI) chịu trách nhiệm định dạng, mã hóa/giải mã, và nén dữ liệu để lớp Application có thể hiểu được." },
+
+  { mod: 3, text: "Giao thức nào ở lớp Transport đảm bảo truyền dữ liệu tin cậy, có kiểm tra lỗi?",
+    opts: ["UDP", "IP", "TCP", "ICMP"],
+    ans: 2, exp: "TCP (Transmission Control Protocol) cung cấp truyền dữ liệu tin cậy, có xác nhận (ACK), kiểm soát luồng, và thiết lập kết nối 3 bước (3-way handshake)." },
+
+  { mod: 3, text: "PDU (Protocol Data Unit) ở lớp Transport được gọi là gì?",
+    opts: ["Bit", "Frame", "Packet", "Segment"],
+    ans: 3, exp: "PDU của lớp Transport là Segment (TCP) hoặc Datagram (UDP). Lớp Network: Packet. Lớp Data Link: Frame. Lớp Physical: Bit." },
+
+  { mod: 3, text: "Encapsulation trong mạng có nghĩa là gì?",
+    opts: ["Xóa header khi nhận dữ liệu", "Thêm header/trailer vào dữ liệu khi truyền xuống các lớp", "Mã hóa toàn bộ gói tin", "Chia nhỏ dữ liệu thành các segment"],
+    ans: 1, exp: "Encapsulation là quá trình mỗi lớp thêm header (và trailer) của nó vào dữ liệu khi truyền từ lớp trên xuống lớp dưới. Quá trình ngược lại là De-encapsulation." },
+
+  { mod: 3, text: "Giao thức HTTP hoạt động ở lớp nào trong mô hình OSI?",
+    opts: ["Lớp 4 – Transport", "Lớp 5 – Session", "Lớp 6 – Presentation", "Lớp 7 – Application"],
+    ans: 3, exp: "HTTP (HyperText Transfer Protocol) hoạt động ở lớp Application (Lớp 7) của mô hình OSI, cùng với DNS, FTP, SMTP, Telnet, SSH." },
+
+  { mod: 3, text: "Địa chỉ nào được sử dụng ở lớp Network để định tuyến gói tin?",
+    opts: ["MAC Address", "IP Address", "Port Number", "VLAN ID"],
+    ans: 1, exp: "Địa chỉ IP (Internet Protocol) được sử dụng ở lớp Network (Lớp 3) để xác định nguồn và đích và định tuyến gói tin qua các mạng khác nhau." },
+
+  // ── MODULE 4: Physical Layer ─────────────────────────────────────────
+  { mod: 4, text: "Môi trường truyền dẫn nào KHÔNG bị ảnh hưởng bởi nhiễu điện từ (EMI)?",
+    opts: ["Cáp đồng trục", "Cáp UTP", "Cáp STP", "Cáp quang (Fiber Optic)"],
+    ans: 3, exp: "Cáp quang truyền dữ liệu bằng ánh sáng, không sử dụng tín hiệu điện, nên hoàn toàn miễn nhiễm với EMI/RFI." },
+
+  { mod: 4, text: "Cáp UTP Cat 5e hỗ trợ tốc độ tối đa và khoảng cách nào?",
+    opts: ["10 Mbps / 100m", "100 Mbps / 200m", "1 Gbps / 100m", "10 Gbps / 100m"],
+    ans: 2, exp: "Cat 5e (Enhanced Category 5) hỗ trợ tối đa 1 Gbps ở khoảng cách 100m, phổ biến trong mạng LAN doanh nghiệp." },
+
+  { mod: 4, text: "Đầu connector nào được sử dụng với cáp Ethernet UTP?",
+    opts: ["BNC", "ST", "RJ-45", "LC"],
+    ans: 2, exp: "RJ-45 (Registered Jack 45) là đầu connector chuẩn cho cáp UTP Ethernet, có 8 pin tương ứng với 8 dây trong cáp." },
+
+  { mod: 4, text: "Loại cáp nào dùng để kết nối hai switch trực tiếp với nhau (không qua uplink port)?",
+    opts: ["Straight-through cable", "Crossover cable", "Rollover cable", "Console cable"],
+    ans: 1, exp: "Crossover cable dùng để kết nối các thiết bị cùng loại (switch-switch, PC-PC). Tuy nhiên, các thiết bị hiện đại thường có Auto-MDI/MDIX nên có thể dùng straight-through." },
+
+  { mod: 4, text: "Trong truyền thông không dây, băng tần nào ít bị nhiễu hơn nhưng có tầm phủ ngắn hơn?",
+    opts: ["2.4 GHz", "5 GHz", "900 MHz", "60 GHz"],
+    ans: 1, exp: "Băng 5 GHz có nhiều kênh hơn, ít bị nhiễu từ các thiết bị khác (Bluetooth, lò vi sóng dùng 2.4 GHz) nhưng sóng ngắn hơn nên tầm phủ và khả năng xuyên tường kém hơn." },
+
+  { mod: 4, text: "Thiết bị nào hoạt động ở lớp Physical của mô hình OSI và chỉ khuếch đại tín hiệu?",
+    opts: ["Switch", "Router", "Repeater/Hub", "Firewall"],
+    ans: 2, exp: "Repeater và Hub hoạt động ở Lớp 1 (Physical), chỉ khuếch đại và tái tạo tín hiệu điện mà không xử lý địa chỉ hay dữ liệu." },
+
+  { mod: 4, text: "Tiêu chuẩn nào định nghĩa cách bố trí dây trong đầu RJ-45 phổ biến nhất hiện nay?",
+    opts: ["T568A", "T568B", "EIA/TIA 232", "IEEE 802.3ab"],
+    ans: 1, exp: "T568B là tiêu chuẩn bố trí dây phổ biến nhất tại Mỹ và nhiều nơi: cam trắng, cam, xanh lá trắng, xanh lá, xanh dương trắng, xanh dương, nâu trắng, nâu." },
+
+  // ── MODULE 5: Number Systems ──────────────────────────────────────────
+  { mod: 5, text: "Số nhị phân 1010 0110 tương ứng với giá trị thập phân nào?",
+    opts: ["156", "166", "176", "186"],
+    ans: 1, exp: "1010 0110 = 128+32+4+2 = 166. Tính: 1×128 + 0×64 + 1×32 + 0×16 + 0×8 + 1×4 + 1×2 + 0×1 = 166." },
+
+  { mod: 5, text: "Số thập phân 192 viết dưới dạng nhị phân là?",
+    opts: ["1100 0000", "1010 0000", "1100 1000", "1000 0000"],
+    ans: 0, exp: "192 = 128+64 = 1100 0000. Kiểm tra: 1×128 + 1×64 + 0×32 + 0×16 + 0×8 + 0×4 + 0×2 + 0×1 = 192 ✓" },
+
+  { mod: 5, text: "Số hex FF tương đương với giá trị thập phân nào?",
+    opts: ["240", "255", "256", "254"],
+    ans: 1, exp: "FF (hex) = 15×16 + 15×1 = 240 + 15 = 255. Mỗi chữ số hex F = 15 trong hệ thập phân." },
+
+  { mod: 5, text: "Địa chỉ IP 192.168.1.1 có subnet mask /24 – điều này có nghĩa là?",
+    opts: ["24 host bits, 8 network bits", "24 network bits, 8 host bits", "16 network bits, 16 host bits", "8 network bits, 24 host bits"],
+    ans: 1, exp: "/24 = 24 bit 1 liên tiếp từ trái = 255.255.255.0. 24 bit đầu là network, 8 bit cuối là host, cho phép 254 host khả dụng." },
+
+  { mod: 5, text: "Số nhị phân 1111 1111 tương đương với giá trị thập phân nào?",
+    opts: ["127", "254", "255", "256"],
+    ans: 2, exp: "1111 1111 = 128+64+32+16+8+4+2+1 = 255. Đây là giá trị tối đa của 1 octet, xuất hiện trong địa chỉ broadcast." },
+
+  { mod: 5, text: "Subnet mask 255.255.255.0 viết dưới dạng CIDR notation là?",
+    opts: ["/16", "/24", "/28", "/32"],
+    ans: 1, exp: "255.255.255.0 = 11111111.11111111.11111111.00000000 = 24 bit 1 liên tiếp = /24." },
+
+  { mod: 5, text: "Chuyển đổi số hex C0A8 sang thập phân: giá trị C0 và A8 lần lượt là?",
+    opts: ["192 và 168", "128 và 160", "200 và 168", "192 và 148"],
+    ans: 0, exp: "C0 hex: C=12, 0=0 → 12×16+0=192. A8 hex: A=10, 8=8 → 10×16+8=168. Đây là 2 octet đầu của địa chỉ 192.168.x.x." },
+
+  // ── MODULE 6: Data Link Layer ─────────────────────────────────────────
+  { mod: 6, text: "Địa chỉ MAC có độ dài bao nhiêu bit?",
+    opts: ["16 bit", "32 bit", "48 bit", "64 bit"],
+    ans: 2, exp: "Địa chỉ MAC (Media Access Control) dài 48 bit (6 byte), thường viết dưới dạng hex: XX:XX:XX:XX:XX:XX. 3 byte đầu là OUI (nhà sản xuất), 3 byte sau là số serial." },
+
+  { mod: 6, text: "Lớp Data Link chia thành hai sublayer nào?",
+    opts: ["TCP và UDP", "LLC và MAC", "IP và ARP", "FCS và SFD"],
+    ans: 1, exp: "Lớp Data Link (Lớp 2) gồm: LLC (Logical Link Control) – giao tiếp với lớp trên; MAC (Media Access Control) – kiểm soát truy cập môi trường truyền dẫn." },
+
+  { mod: 6, text: "Frame ở lớp Data Link có thêm thành phần nào ở cuối để kiểm tra lỗi?",
+    opts: ["CRC/FCS (Frame Check Sequence)", "SFD (Start Frame Delimiter)", "Preamble", "IP Checksum"],
+    ans: 0, exp: "FCS (Frame Check Sequence) sử dụng giá trị CRC (Cyclic Redundancy Check) được thêm vào cuối frame để phát hiện lỗi trong quá trình truyền." },
+
+  { mod: 6, text: "Phương pháp truy cập môi trường nào được dùng trong mạng Ethernet có dây?",
+    opts: ["TDMA", "CSMA/CA", "CSMA/CD", "Token Passing"],
+    ans: 2, exp: "CSMA/CD (Carrier Sense Multiple Access / Collision Detection) được dùng trong Ethernet có dây: nghe kênh trước khi gửi, phát hiện va chạm và truyền lại." },
+
+  { mod: 6, text: "Trong mạng Wi-Fi, phương pháp truy cập môi trường nào được sử dụng?",
+    opts: ["CSMA/CD", "CSMA/CA", "Token Ring", "TDMA"],
+    ans: 1, exp: "CSMA/CA (Collision Avoidance) dùng trong Wi-Fi vì không thể phát hiện va chạm trong môi trường không dây – thay vào đó cố gắng tránh va chạm bằng cách chờ đợi ngẫu nhiên." },
+
+  { mod: 6, text: "Địa chỉ MAC FF:FF:FF:FF:FF:FF dùng để làm gì?",
+    opts: ["Địa chỉ loopback", "Địa chỉ multicast", "Địa chỉ broadcast – gửi đến tất cả thiết bị", "Địa chỉ anycast"],
+    ans: 2, exp: "FF:FF:FF:FF:FF:FF là địa chỉ MAC broadcast, khi switch nhận frame với địa chỉ đích này, nó sẽ flood frame ra tất cả các port (trừ port nhận)." },
+
+  { mod: 6, text: "Giao thức nào dùng để ánh xạ địa chỉ IP sang địa chỉ MAC?",
+    opts: ["DNS", "DHCP", "ARP", "RARP"],
+    ans: 2, exp: "ARP (Address Resolution Protocol) gửi ARP Request broadcast để hỏi 'IP này thuộc MAC nào?' và nhận ARP Reply từ thiết bị đích." },
+
+  // ── MODULE 7: Ethernet Switching ─────────────────────────────────────
+  { mod: 7, text: "Switch học địa chỉ MAC bằng cách nào?",
+    opts: ["Được cấu hình thủ công bởi admin", "Đọc địa chỉ MAC nguồn của frame nhận được", "Broadcast hỏi tất cả thiết bị", "Nhận từ Router lân cận"],
+    ans: 1, exp: "Switch tự động học (dynamic learning) địa chỉ MAC bằng cách đọc địa chỉ MAC nguồn của mỗi frame nhận vào và lưu vào MAC Address Table kèm theo port." },
+
+  { mod: 7, text: "Khi switch nhận frame với địa chỉ MAC đích chưa có trong bảng MAC, nó sẽ làm gì?",
+    opts: ["Drop frame", "Gửi về router để xử lý", "Flood – gửi frame ra tất cả port trừ port nhận vào", "Lưu frame và chờ"],
+    ans: 2, exp: "Khi không biết cổng đích, switch flood frame ra tất cả các port trong cùng VLAN (trừ port nhận vào). Đây gọi là Unknown Unicast Flooding." },
+
+  { mod: 7, text: "Giao thức STP (Spanning Tree Protocol) giải quyết vấn đề gì?",
+    opts: ["Tăng tốc độ truyền dữ liệu", "Ngăn chặn vòng lặp trong mạng switched", "Phân chia VLAN", "Bảo mật cổng switch"],
+    ans: 1, exp: "STP (IEEE 802.1D) ngăn chặn loop Layer 2 trong mạng có đường dự phòng bằng cách chặn một số port và chỉ giữ một đường path duy nhất hoạt động." },
+
+  { mod: 7, text: "Auto-MDIX trên switch Cisco có chức năng gì?",
+    opts: ["Tự động gán địa chỉ IP", "Tự động phát hiện và điều chỉnh loại cáp straight/crossover", "Tự động cấu hình VLAN", "Tự động cân bằng tải"],
+    ans: 1, exp: "Auto-MDIX (Automatic Medium-Dependent Interface Crossover) tự động phát hiện kiểu kết nối và điều chỉnh, cho phép dùng bất kỳ loại cáp nào mà không cần lo straight hay crossover." },
+
+  { mod: 7, text: "Frame Ethernet có thể chứa payload (dữ liệu) với kích thước tối đa bao nhiêu byte?",
+    opts: ["512 bytes", "1024 bytes", "1500 bytes", "9000 bytes"],
+    ans: 2, exp: "MTU chuẩn của Ethernet là 1500 bytes payload. Tổng frame tối đa là 1518 bytes (bao gồm header 14 bytes và FCS 4 bytes). Jumbo frame có thể lên đến 9000 bytes." },
+
+  { mod: 7, text: "Lệnh nào hiển thị bảng địa chỉ MAC trên switch Cisco?",
+    opts: ["show ip arp", "show interfaces", "show mac address-table", "show vlan brief"],
+    ans: 2, exp: "'show mac address-table' hiển thị nội dung CAM table (Content Addressable Memory) của switch, cho thấy MAC address, VLAN, và port tương ứng." },
+
+  { mod: 7, text: "Switch hoạt động ở lớp nào của mô hình OSI?",
+    opts: ["Lớp 1 – Physical", "Lớp 2 – Data Link", "Lớp 3 – Network", "Lớp 4 – Transport"],
+    ans: 1, exp: "Switch Layer 2 hoạt động ở lớp Data Link, đưa ra quyết định chuyển tiếp dựa trên địa chỉ MAC. Switch Layer 3 (multilayer) cũng có thể định tuyến dựa trên địa chỉ IP." },
+
+  { mod: 7, text: "Duplex mode nào cho phép truyền và nhận dữ liệu đồng thời?",
+    opts: ["Half-duplex", "Full-duplex", "Simplex", "Auto-duplex"],
+    ans: 1, exp: "Full-duplex cho phép truyền và nhận cùng lúc, loại bỏ hoàn toàn va chạm. Half-duplex chỉ truyền hoặc nhận tại một thời điểm (cần CSMA/CD)." },
+
+  { mod: 7, text: "Kỹ thuật nào cho phép switch chuyển tiếp frame ngay khi đọc được địa chỉ đích mà không cần đọc toàn bộ frame?",
+    opts: ["Store-and-Forward", "Cut-Through", "Fragment-Free", "Fast-Forward"],
+    ans: 1, exp: "Cut-Through switching bắt đầu chuyển tiếp frame ngay sau khi đọc địa chỉ MAC đích (sau 14 bytes), cho độ trễ thấp nhất nhưng không kiểm tra lỗi toàn frame." },
+];
+
+// State
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let shuffled = [];
+let modStats = {};
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+  shuffled = shuffle(QUESTIONS);
+  currentQ = 0;
+  score = 0;
+  modStats = {};
+  for (let i = 1; i <= 7; i++) modStats[i] = { correct: 0, total: 0 };
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = shuffled[currentQ];
+  const total = shuffled.length;
+  const pct = Math.round((currentQ / total) * 100);
+
+  document.getElementById('q-counter').textContent = `Câu ${currentQ + 1} / ${total}`;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('q-tag').textContent = `MODULE 0${q.mod}`;
+  document.getElementById('q-num').textContent = `CÂU HỎI ${String(currentQ+1).padStart(2,'0')} / ${total}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const keys = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-key">${keys[i]}.</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('explanation').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  // Animate
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideIn 0.3s ease';
+}
+
+function selectAnswer(idx, q) {
+  if (answered) return;
+  answered = true;
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = q.ans;
+  modStats[q.mod].total++;
+
+  if (idx === correct) {
+    btns[idx].classList.add('correct');
+    score++;
+    modStats[q.mod].correct++;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[correct].classList.add('correct');
+  }
+
+  document.getElementById('live-score').textContent = score;
+
+  const expEl = document.getElementById('explanation');
+  expEl.innerHTML = `<strong>💡 Giải thích:</strong> ${q.exp}`;
+  expEl.classList.add('show');
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= shuffled.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const total = shuffled.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('s-correct').textContent = score;
+  document.getElementById('s-wrong').textContent = total - score;
+  document.getElementById('s-pct').textContent = pct + '%';
+
+  let title, msg;
+  if (pct >= 90) { title = '🏆 Xuất Sắc!'; msg = 'Kiến thức nền tảng CCNA của bạn rất vững chắc!'; }
+  else if (pct >= 70) { title = '✅ Tốt!'; msg = 'Bạn đã nắm vững phần lớn kiến thức. Ôn lại các module yếu nhé!'; }
+  else if (pct >= 50) { title = '📖 Cần Cố Gắng Thêm'; msg = 'Hãy ôn lại lý thuyết và thực hành thêm trên Packet Tracer.'; }
+  else { title = '💪 Hãy Ôn Lại!'; msg = 'Đừng nản lòng – hãy đọc kỹ từng module và thử lại!'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  // Module breakdown
+  const modNames = {1:'Networking Today', 2:'Basic Switch Config', 3:'Protocols & Models', 4:'Physical Layer', 5:'Number Systems', 6:'Data Link Layer', 7:'Ethernet Switching'};
+  const breakdown = document.getElementById('module-breakdown');
+  breakdown.innerHTML = '';
+  for (let i = 1; i <= 7; i++) {
+    const st = modStats[i];
+    if (st.total === 0) continue;
+    const mp = Math.round((st.correct / st.total) * 100);
+    const row = document.createElement('div');
+    row.className = 'mod-result-row';
+    row.innerHTML = `
+      <div class="mod-name">M${i}: ${modNames[i]}</div>
+      <div class="mod-bar-wrap"><div class="mod-bar-fill" style="width:0%" data-pct="${mp}"></div></div>
+      <div class="mod-pct">${st.correct}/${st.total}</div>
+    `;
+    breakdown.appendChild(row);
+  }
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.mod-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 100);
+}
+
+function retryQuiz() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+</script>
+</body>
+</html>
